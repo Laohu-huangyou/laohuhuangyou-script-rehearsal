@@ -1,4 +1,0 @@
-interface:
-  display_name: "口播陪练"
-  short_description: "先聊懂整篇稿子，再逐段找感觉、看原文开拍，拍好一段再继续"
-  default_prompt: "请用 $script-rehearsal 带我边聊边拍，每段找到感觉就给我完整原文，等我说拍好了再继续。"

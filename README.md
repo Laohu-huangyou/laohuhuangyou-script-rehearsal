@@ -2,12 +2,20 @@
 
 平时聊得挺好，一开机就像在念稿？把口播稿交给 AI，先聊出你想说的话，再趁着这个感觉拍下来。
 
-## 选一种方式开始
+## 用 Skills CLI 安装
+
+```sh
+npx skills add Laohu-huangyou/laohuhuangyou-script-rehearsal --skill laohuhuangyou-script-rehearsal
+```
+
+也可以告诉支持安装技能的 AI 助手「请从 Laohu-huangyou/laohuhuangyou-script-rehearsal 安装 laohuhuangyou-script-rehearsal」。
+
+## 手动安装或直接对话
 
 - **普通 AI 对话**　打开 [直接上传版](./口播陪练-直接上传版.txt)，下载后和稿件一起发给 AI，也可以复制全文到对话里。
-- **Codex**　下载 [技能安装包](./口播陪练.zip)，解压后将整个 `script-rehearsal` 文件夹放到 `~/.codex/skills/` 下。新开对话，附上稿件并输入下面这句话。
+- **Codex**　下载 [技能安装包](./口播陪练.zip)，解压后将整个 `laohuhuangyou-script-rehearsal` 文件夹放到 `~/.codex/skills/` 下。新开对话，附上稿件并输入下面这句话。
 
-> 请用 $script-rehearsal 陪我边聊边拍。一次问一个问题，找到感觉就给我这段完整原文，等我拍好再继续。
+> 请用 $laohuhuangyou-script-rehearsal 陪我边聊边拍。一次问一个问题，找到感觉就给我这段完整原文，等我拍好再继续。
 
 ## 拍摄时怎么用
 
