@@ -1,4 +1,4 @@
 interface:
   display_name: "老虎黄油·口播陪练"
-  short_description: "先聊懂整篇稿子，再逐段找感觉、看原文开拍，拍好一段再继续"
-  default_prompt: "请用 $laohuhuangyou-script-rehearsal 带我边聊边拍，每段找到感觉就给我完整原文，等我说拍好了再继续。"
+  short_description: "先聊懂整篇稿子，再从开头按顺序拍，每次只给一个意思，拍好再继续"
+  default_prompt: "请用 $laohuhuangyou-script-rehearsal 带我边聊边拍，先聊整篇，再从第一段开始，每次只给一个意思，通常50～80字，等我说拍好了再继续。"
