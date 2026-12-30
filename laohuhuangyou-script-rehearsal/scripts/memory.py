@@ -181,9 +181,19 @@ def apply(s, r, now):
         s["current"] = dict(sid=secrets.token_hex(8), scene=label(r["scene"]),
                             doc=label(r["doc"], 40), phase="overview", take=1,
                             start=1, end=1, rounds=0, target=0, skipped=[], temporary="")
-    elif op in ("save", "finish", "correct"):
+    elif op in ("save", "finish", "correct", "import_review"):
         c = s["current"]
-        if op == "correct":
+        if op == "import_review":
+            require(s["mode"] == "on", "disabled")
+            require(r.get("approved") is True and r.get("observations"), "approval_required")
+            # Preserve the source session ID on retries, without changing live progress.
+            source = label(r["source"])
+            require(re.fullmatch("[a-f0-9]{16}", source))
+            require(not c or source != c["sid"], "session_mismatch")
+            if any(e["sid"] == source for e in s["events"]):
+                return s
+            c = {"sid":source}
+        elif op == "correct":
             require(s["mode"] in ("on", "paused"), "disabled")
         else:
             require(s["mode"] == "on", "disabled")
@@ -236,7 +246,7 @@ def apply(s, r, now):
 
 def execute(root, r, now):
     op = r["op"]
-    require(op in "status view plan begin save finish correct forget drop clear consent export restore".split())
+    require(op in "status view plan begin save finish correct import_review forget drop clear consent export restore".split())
     require(not root.parent.is_symlink(), "unsafe_path")
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     require(not root.is_symlink(), "unsafe_path")
@@ -261,6 +271,13 @@ def execute(root, r, now):
             row = conn.execute("SELECT payload FROM state WHERE id=1").fetchone()
             s = json.loads(row[0]) if row else fresh()
             validate(s, now)
+            if op == "status" and row and s["mode"] in ("ask", "on"):
+                # Read access can succeed inside a sandbox even if the SQLite
+                # journal cannot be written. Test the actual database and roll back.
+                conn.execute("SAVEPOINT probe")
+                conn.execute("UPDATE state SET payload = ? WHERE id=1", ("{}",))
+                conn.execute("ROLLBACK TO probe")
+                conn.execute("RELEASE probe")
             if op == "restore":
                 require(r.get("replace") is True, "confirm_replace")
                 path = Path(r["file"]).expanduser()
@@ -310,7 +327,7 @@ def main():
         require(type(req) is dict and len(json.dumps(req, ensure_ascii=False)) <= 32000)
         result = execute(ROOT / args.profile, req, int(time.time() // DAY))
     except (sqlite3.Error, OSError):
-        result = {"error":"storage_unavailable", "fallback":"session_only"}
+        result = {"error":"storage_unavailable", "retry":"request_storage_permission", "fallback":"session_only"}
     except (KeyError, ValueError, TypeError, AttributeError, RecursionError) as exc:
         code = str(exc) if type(exc) is ValueError and re.fullmatch("[a-z_]+", str(exc)) else "invalid"
         result = {"error":code}

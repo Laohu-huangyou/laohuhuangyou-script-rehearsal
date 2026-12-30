@@ -237,6 +237,29 @@ class Rehearsal(unittest.TestCase):
         self.call("correct",observations=[obs("confirm")],fail="disabled")
         self.assertNotIn("current",self.call("status"))
 
+    def test_import_review(self):
+        r=dict(approved=True,source="ab1234567890eeff",observations=[obs()])
+        self.call("import_review",fail="disabled",**r)
+        self.call("consent",mode="on")
+        for _ in range(3):
+            self.call("import_review",**r)
+        self.assertEqual(self.guide()[0]["sessions"],1)
+        self.assertIsNone(self.call("status")["current"])
+        self.assertEqual(self.guide()[0]["level"],"tentative")
+
+    @unittest.skipIf(os.name != "posix" or os.getuid()==0, "POSIX non-root")
+    def test_existing_readonly_database(self):
+        self.start()
+        self.record()
+        db=self.home/".local"/"share"/NAME/"default"/"private.sqlite3"
+        db.chmod(0o400)
+        try:
+            self.assertEqual(self.call("status",fail="storage_unavailable")["retry"],"request_storage_permission")
+            self.assertEqual(self.guide()[0]["signal"],"help")
+        finally:
+            db.chmod(0o600)
+        self.assertEqual(self.call("status")["current"]["sid"],self.sid)
+
     def test_portable(self):
         text=(ROOT/"口播陪练-直接上传版.txt").read_text()
         self.assertNotIn("scripts/memory.py",text)
