@@ -1,4 +1,4 @@
 interface:
   display_name: "老虎黄油·口播陪练"
-  short_description: "从头按顺序拍，每遍先聊两三轮，把故事的铺垫、转折和落点连起来"
+  short_description: "逐遍问答找状态，按原稿顺序拍摄，可选本地学习与跨会话续拍"
   default_prompt: "请用 $laohuhuangyou-script-rehearsal 陪我拍完现有稿件，保留原稿结构和笑点，每遍通常130～200字，先逐轮问我2～3个问题，再明确叫我开拍并给出台词，拍好再继续。"
